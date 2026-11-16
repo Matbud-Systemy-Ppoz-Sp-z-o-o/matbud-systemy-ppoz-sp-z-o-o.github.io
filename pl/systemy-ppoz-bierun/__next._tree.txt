@@ -1,9 +1,9 @@
-:HL["/_next/static/chunks/26hlp7hhkch0n.css","style"]
-:HL["/_next/static/media/1bffadaabf893a1e-s.p.3-6t-g6q0vh0a.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/_next/static/media/651aaf1801011892-s.p.357dd_6abeqge.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/_next/static/media/75affa71d1e2f6a7-s.p.17-aodiw50953.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/_next/static/media/83afe278b6a6bb3c-s.p.2bn3s6zvc0dyp.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/chunks/0lo3_vz60anr7.css","style"]
+:HL["/_next/static/media/07c7676b89ed2778-s.p.2bn3s6zvc0dyp.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/85e86a88f68a624a-s.p.357dd_6abeqge.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/ba63f6a0e436df8e-s.p.3-6t-g6q0vh0a.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/c6a5c2fdc12da45c-s.p.17-aodiw50953.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"city","t":"d","k":"systemy-ppoz-bierun","s":["blog","careers","privacy-policy","terms-of-service"]},"h":65600,"c":"$Q3"}]]
 1:[["children",{"s":{"n":"locale","t":"d","k":"pl","s":[]},"h":196640,"c":"$Q2"}]]
-0:{"b":"1iGYLxs9rg2mnvP_a-gQT","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
+0:{"b":"uQD2YLSkTe9WKogZQrvvu","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
