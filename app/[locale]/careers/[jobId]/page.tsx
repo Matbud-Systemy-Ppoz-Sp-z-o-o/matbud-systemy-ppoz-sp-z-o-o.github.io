@@ -3,107 +3,72 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ChevronLeft, MapPin, Clock, Briefcase, CheckCircle } from "lucide-react"
 import { getDictionary } from "@/lib/dictionaries"
-import { getJobById, getJobs } from "@/content/jobs"
-import { generateMetadata as generateSEOMetadata, baseUrl } from "@/lib/seo"
-import { StructuredData } from "@/components/structured-data"
+import { getActiveJobs, getJobById } from "@/content/jobs"
+import { buildMetadata } from "@/lib/seo"
+import { Breadcrumbs } from "@/components/structured-data"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { ApplyButton } from "@/components/apply-button"
 import { i18n } from "@/lib/i18n-config"
 
-interface JobPageProps {
-  params: {
-    locale: string
-    jobId: string
-  }
+type Props = { params: Promise<{ locale: string; jobId: string }> }
+
+// Static export needs at least one path per dynamic segment: with no openings, "no-jobs" stands in and 404s.
+const NO_JOBS = "no-jobs"
+
+export async function generateStaticParams() {
+  const jobIds = (await getActiveJobs()).map((job) => job.id)
+  return i18n.locales.flatMap((locale) =>
+    (jobIds.length > 0 ? jobIds : [NO_JOBS]).map((jobId) => ({ locale, jobId })),
+  )
 }
 
-export async function generateStaticParams(): Promise<Array<{ locale: string; jobId: string }>> {
-  const jobs = await getJobs()
-  const activeJobs = jobs.filter(job => job.isActive)
-  
-  const params: Array<{ locale: string; jobId: string }> = []
-  
-  for (const locale of i18n.locales) {
-    if (activeJobs.length > 0) {
-      for (const job of activeJobs) {
-        params.push({
-          locale,
-          jobId: job.id,
-        })
-      }
-    } else {
-      // Add a placeholder param when no jobs exist
-      params.push({
-        locale,
-        jobId: 'no-jobs',
-      })
-    }
-  }
-  
-  return params
-}
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, jobId } = await params
+  const [job, { careers }] = await Promise.all([getJobById(jobId), getDictionary(locale)])
 
-export async function generateMetadata({ 
-  params 
-}: JobPageProps): Promise<Metadata> {
-  const paramsCopy = await Promise.resolve(params)
-  const locale = paramsCopy.locale
-  const jobId = paramsCopy.jobId
-  
-  const job = await getJobById(jobId)
-  const dict = await getDictionary(locale)
+  if (!job) return { title: careers.noJobsAvailable }
 
-  if (!job) {
-    return {
-      title: dict.careers.noJobsAvailable,
-    }
-  }
-
-  return generateSEOMetadata({
-    title: `${job.title} - ${dict.careers.title}`,
+  return buildMetadata({
+    title: `${job.title} - ${careers.title}`,
     description: job.description,
     locale,
     path: `careers/${jobId}`,
-    type: "website",
   })
 }
 
-export default async function JobPage({ 
-  params 
-}: JobPageProps) {
-  const paramsCopy = await Promise.resolve(params)
-  const locale = paramsCopy.locale
-  const jobId = paramsCopy.jobId
-  
-  const dict = await getDictionary(locale)
-  
-  if (jobId === 'no-jobs') {
-    notFound()
-  }
-  
-  const job = await getJobById(jobId)
+function CheckList({ items }: { items: string[] }) {
+  return (
+    <ul className="space-y-3">
+      {items.map((item, index) => (
+        <li key={index} className="flex items-start gap-3">
+          <CheckCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+          <span className="text-foreground/80">{item}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
-  if (!job) {
-    notFound()
-  }
-
-  const jobUrl = `${baseUrl}/${locale}/careers/${jobId}`
+export default async function JobPage({ params }: Props) {
+  const { locale, jobId } = await params
+  const [dict, job] = await Promise.all([getDictionary(locale), getJobById(jobId)])
+  if (!job) notFound()
 
   return (
     <div className="min-h-screen py-16 md:py-24">
-      <StructuredData
-        type="breadcrumb"
-        data={[
-          { name: dict.breadcrumbs.home, url: `${baseUrl}/${locale}` },
-          { name: dict.careers.title, url: `${baseUrl}/${locale}/careers` },
-          { name: job.title, url: jobUrl },
+      <Breadcrumbs
+        locale={locale}
+        home={dict.breadcrumbs.home}
+        crumbs={[
+          { name: dict.careers.title, path: "careers" },
+          { name: job.title, path: `careers/${jobId}` },
         ]}
       />
       <div className="container max-w-4xl">
         {/* Back Button */}
-        <Link 
-          href={`/${locale}/careers`} 
+        <Link
+          href={`/${locale}/careers`}
           className="flex items-center text-foreground/70 hover:text-primary mb-8 transition-colors"
         >
           <ChevronLeft className="mr-2 h-4 w-4" />
@@ -151,14 +116,7 @@ export default async function JobPage({
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <ul className="space-y-3">
-                {job.requirements.map((requirement, index) => (
-                  <li key={index} className="flex items-start gap-3">
-                    <CheckCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
-                    <span className="text-foreground/80">{requirement}</span>
-                  </li>
-                ))}
-              </ul>
+              <CheckList items={job.requirements} />
             </CardContent>
           </Card>
 
@@ -170,14 +128,7 @@ export default async function JobPage({
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <ul className="space-y-3">
-                {job.responsibilities.map((responsibility, index) => (
-                  <li key={index} className="flex items-start gap-3">
-                    <CheckCircle className="h-5 w-5 text-primary mt-0.5 shrink-0" />
-                    <span className="text-foreground/80">{responsibility}</span>
-                  </li>
-                ))}
-              </ul>
+              <CheckList items={job.responsibilities} />
             </CardContent>
           </Card>
         </div>
@@ -210,7 +161,7 @@ export default async function JobPage({
             {dict.careers.interestedDescription}
           </p>
           <div className="flex justify-center">
-            <ApplyButton 
+            <ApplyButton
               jobTitle={job.title}
               size="lg"
               className="bg-primary hover:bg-primary/90"
@@ -222,4 +173,4 @@ export default async function JobPage({
       </div>
     </div>
   )
-} 
+}

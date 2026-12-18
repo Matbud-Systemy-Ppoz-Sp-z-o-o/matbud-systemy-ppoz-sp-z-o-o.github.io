@@ -1,61 +1,45 @@
 const fs = require('fs');
 const path = require('path');
+const matter = require('gray-matter');
+const { marked } = require('marked');
+const { getActiveLocales } = require('./active-locales');
+
+marked.setOptions({ breaks: true });
 
 /**
- * Generates static HTML pages for blog posts
- * This bypasses Next.js's generateStaticParams requirement by creating
- * the pages directly as static HTML files
+ * Writes a static HTML page for every blog post (out/{locale}/blog/{slug}/index.html).
+ * Static export can't render an empty dynamic route, so post pages are built here
+ * after `next build` instead of by Next.js.
  */
 async function generateBlogPages() {
   const outDir = path.join(process.cwd(), 'out');
-  
+
   if (!fs.existsSync(outDir)) {
     console.log('Warning: out directory not found. Run "npm run build" first.');
     return;
   }
-  
-  // Read i18n config from TypeScript file (can't require .ts files directly)
-  const i18nConfigPath = path.join(process.cwd(), 'lib', 'i18n-config.ts');
-  const i18nConfigContent = fs.readFileSync(i18nConfigPath, 'utf8');
-  
-  // Extract locales array from the TypeScript file (strip block comments first
-  // so commented-out locales like ["pl"/*, "en"*/] don't leak into the match)
-  const i18nConfigWithoutComments = i18nConfigContent.replace(/\/\*[\s\S]*?\*\//g, '');
-  const localesMatch = i18nConfigWithoutComments.match(/locales:\s*\[([^\]]+)\]/);
-  const locales = localesMatch
-    ? localesMatch[1]
-        .split(',')
-        .map(l => l.trim().replace(/['"]/g, '').trim())
-        .filter(l => l.length > 0)
-    : ['pl']; // fallback to ['pl'] if parsing fails
-  
-  const i18n = { locales };
+
+  const locales = getActiveLocales();
   const postsDirectory = path.join(process.cwd(), 'content/blog');
   const baseUrl = 'https://matbud.net';
-  
-  // For markdown rendering, we'll use react-markdown via a simple approach
-  // Actually, let's use a template that will be hydrated by Next.js
   let totalPages = 0;
-  
-  // Read locale directories
-  for (const locale of i18n.locales) {
+
+  for (const locale of locales) {
     const localeDir = path.join(postsDirectory, locale);
-    
+
     if (!fs.existsSync(localeDir)) {
       continue;
     }
-    
+
     const files = fs.readdirSync(localeDir).filter(f => f.endsWith('.md') || f.endsWith('.mdx'));
-    
+
     for (const file of files) {
       const slug = file.replace(/\.mdx?$/, '');
       const filePath = path.join(localeDir, file);
       const content = fs.readFileSync(filePath, 'utf8');
-      
-      // Parse frontmatter (simple approach)
-      const matter = require('gray-matter');
+
       const { data, content: markdownContent } = matter(content);
-      
+
       const post = {
         slug,
         title: data.title || '',
@@ -64,20 +48,20 @@ async function generateBlogPages() {
         coverImage: data.coverImage || '',
         content: markdownContent
       };
-      
+
       // Read dictionary
       const dictPath = path.join(process.cwd(), 'lib', 'dictionaries', `${locale}.json`);
       const dict = JSON.parse(fs.readFileSync(dictPath, 'utf8'));
-      
+
       // Generate HTML
       const html = generatePostHTML(post, locale, dict, baseUrl);
-      
+
       // Create directory
       const postDir = path.join(outDir, locale, 'blog', post.slug);
       if (!fs.existsSync(postDir)) {
         fs.mkdirSync(postDir, { recursive: true });
       }
-      
+
       // Write index.html
       const indexPath = path.join(postDir, 'index.html');
       fs.writeFileSync(indexPath, html);
@@ -85,14 +69,14 @@ async function generateBlogPages() {
       console.log(`Generated: ${locale}/blog/${post.slug}/index.html`);
     }
   }
-  
+
   console.log(`\n✅ Generated ${totalPages} blog post pages`);
 }
 
 function generatePostHTML(post, locale, dict, baseUrl) {
   const postUrl = `${baseUrl}/${locale}/blog/${post.slug}`;
   const postImage = post.coverImage || `${baseUrl}/logo_pelne_tlo_w_tarczy.svg`;
-  
+
   // Format date
   const date = new Date(post.date);
   const localeMap = { pl: 'pl-PL', en: 'en-US' };
@@ -102,25 +86,9 @@ function generatePostHTML(post, locale, dict, baseUrl) {
     month: 'long',
     day: 'numeric'
   });
-  
-  // Convert markdown to HTML using a simple approach
-  // Try to use marked if available, otherwise use basic conversion
-  let htmlContent = '';
-  try {
-    const marked = require('marked');
-    marked.setOptions({ breaks: true });
-    htmlContent = marked.parse(post.content);
-  } catch (e) {
-    // Fallback: simple markdown-like conversion
-    htmlContent = post.content
-      .replace(/\n\n/g, '</p><p>')
-      .replace(/^/, '<p>')
-      .replace(/$/, '</p>')
-      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-      .replace(/\*(.+?)\*/g, '<em>$1</em>')
-      .replace(/`(.+?)`/g, '<code>$1</code>');
-  }
-  
+
+  const htmlContent = marked.parse(post.content);
+
   // Generate structured data JSON
   const structuredData = {
     "@context": "https://schema.org",
@@ -138,7 +106,7 @@ function generatePostHTML(post, locale, dict, baseUrl) {
       "name": dict.common.companyName
     }
   };
-  
+
   const breadcrumbData = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -163,16 +131,7 @@ function generatePostHTML(post, locale, dict, baseUrl) {
       }
     ]
   };
-  
-  // Create HTML template that will redirect to a client-side rendered page
-  // Or we can create a full static page. Let's create a redirect page that
-  // loads the content via JavaScript, or better yet, create a proper static page
-  // that uses the Next.js app structure
-  
-  // Actually, the best approach is to create a page that uses Next.js routing
-  // but since we can't use dynamic routes, we'll create a static HTML page
-  // that includes the content and uses Next.js for styling/hydration
-  
+
   return `<!DOCTYPE html>
 <html lang="${locale}">
 <head>

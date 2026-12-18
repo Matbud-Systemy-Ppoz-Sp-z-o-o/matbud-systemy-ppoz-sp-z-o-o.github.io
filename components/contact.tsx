@@ -2,49 +2,9 @@ import { MapPin, Phone, Mail } from "lucide-react"
 import { SectionHeader } from "@/components/ui/section-header"
 import { ContactInfoItem } from "@/components/ui/contact-info-item"
 import GoogleMaps from "@/components/google-maps-client"
+import type { Dictionary } from "@/lib/dictionaries"
 
-interface Dictionary {
-  title: string;
-  subtitle: string;
-  contactInfo: {
-    title: string;
-    addressTitle: string;
-    phoneTitle: string;
-    emailTitle: string;
-    hoursTitle: string;
-    weekdays: string;
-    saturday: string;
-    sunday: string;
-    closed: string;
-    address: string;
-    phone: string;
-    email: string;
-    hours: string;
-  };
-  form: {
-    title: string;
-    nameLabel: string;
-    namePlaceholder: string;
-    emailLabel: string;
-    emailPlaceholder: string;
-    phoneLabel: string;
-    phonePlaceholder: string;
-    messageLabel: string;
-    messagePlaceholder: string;
-    submit: string;
-    submitting: string;
-    successTitle: string;
-    successMessage: string;
-    validation: {
-      nameMin: string;
-      emailInvalid: string;
-      phoneMin: string;
-      messageMin: string;
-    };
-  };
-}
-
-export default function Contact({ dictionary }: { dictionary: Dictionary }) {
+export default function Contact({ dictionary }: { dictionary: Dictionary["contact"] }) {
   return (
     <section id="contact" className="py-16 md:py-24 bg-background border-b border-border">
       <div className="container">

@@ -1,21 +1,16 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
+import { images } from "@/lib/company"
+import type { Dictionary } from "@/lib/dictionaries"
 
-interface HeroDictionary {
-  title: string;
-  subtitle: string;
-  primaryCta: string;
-  secondaryCta: string;
-}
-
-export default function Hero({ dictionary }: { dictionary: HeroDictionary }) {
+export default function Hero({ dictionary }: { dictionary: Dictionary["hero"] }) {
   return (
     <section className="relative min-h-[600px] flex items-center justify-center overflow-hidden">
-      {/* Optimized hero background image for LCP */}
+      {/* Background photo: the page's LCP element, so it loads eagerly */}
       <div className="absolute inset-0 z-0">
         <Image
-          src="https://matbud.net/images/gallery/hero.webp"
+          src={images.hero}
           alt=""
           fill
           priority
@@ -29,7 +24,7 @@ export default function Hero({ dictionary }: { dictionary: HeroDictionary }) {
         />
         <div className="absolute inset-0 z-10 bg-linear-to-b from-black/55 via-black/45 to-black/75" />
       </div>
-      <div className="container hero-content text-white flex flex-col items-center justify-center min-h-[600px] py-12 relative z-20">
+      <div className="container text-white flex flex-col items-center justify-center min-h-[600px] py-12 relative z-20">
         <div className="flex flex-col items-center w-full max-w-4xl">
           {/* Logo doubles as the page's <h1>: its alt text carries the heading for search engines and screen readers. */}
           <h1 className="flex justify-center mb-0">
@@ -38,7 +33,7 @@ export default function Hero({ dictionary }: { dictionary: HeroDictionary }) {
               alt={dictionary.title}
               width={400}
               height={400}
-              className="w-auto h-auto max-w-[350px] max-h-[350px] sm:max-w-[450px] sm:max-h-[450px] drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)] dark:drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)]"
+              className="w-auto h-auto max-w-[350px] max-h-[350px] sm:max-w-[450px] sm:max-h-[450px] drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)]"
               priority
               fetchPriority="high"
               decoding="async"

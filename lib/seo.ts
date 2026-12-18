@@ -1,130 +1,113 @@
-import { Metadata } from "next"
+import type { Metadata } from "next"
 import { i18n } from "./i18n-config"
+import { baseUrl, company, images, pageUrl } from "./company"
 
-export const baseUrl = "https://matbud.net"
-export const defaultOgImage = `${baseUrl}/images/gallery/hero.webp`
+export { baseUrl }
+
 const organizationId = `${baseUrl}/#organization`
 const websiteId = `${baseUrl}/#website`
 
-export interface SEOConfig {
-  title: string
-  description: string
-  keywords?: string | string[]
-  locale?: string
-  path?: string
-  image?: string
-  type?: "website" | "article"
-  publishedTime?: string
-  modifiedTime?: string
-  authors?: string[]
-  noindex?: boolean
-  nofollow?: boolean
+/** Schema.org wants the phone number dash-separated: +48-61-448-10-28. */
+const schemaPhone = company.phone.replace(/\s/g, "-")
+
+const description =
+  "Profesjonalne systemy przeciwpożarowe, instalacja SSP, oddymianie, oświetlenie awaryjne. Serwis, konserwacja i audyty PPOŻ w całej Polsce."
+
+const postalAddress = {
+  "@type": "PostalAddress",
+  streetAddress: company.address.street,
+  addressLocality: company.address.city,
+  postalCode: company.address.postalCode,
+  addressCountry: "PL",
 }
 
-export function generateMetadata(config: SEOConfig): Metadata {
-  const {
-    title,
-    description,
-    keywords,
-    locale = i18n.defaultLocale,
-    path = "",
-    image,
-    type = "website",
-    publishedTime,
-    modifiedTime,
-    authors,
-    noindex = false,
-    nofollow = false,
-  } = config
+const offeredServices: Array<[name: string, description: string]> = [
+  ["Systemy Sygnalizacji Pożaru (SSP)", "Instalacja i serwis systemów sygnalizacji pożaru"],
+  ["Systemy Oddymiania", "Instalacja i serwis systemów oddymiania"],
+  ["Oświetlenie Awaryjne", "Instalacja i serwis oświetlenia awaryjnego"],
+  ["Konserwacja Systemów PPOŻ", "Regularna konserwacja i serwis systemów przeciwpożarowych"],
+  ["Audyty Przeciwpożarowe", "Profesjonalne audyty bezpieczeństwa przeciwpożarowego"],
+]
 
-  const url = `${baseUrl}/${locale}${path ? `/${path}` : ""}`.replace(/([^:]\/)\/+/g, "$1")
-  // Social networks don't render SVG previews, so fall back to the hero photo.
-  const ogImage = image || defaultOgImage
+interface MetadataConfig {
+  title: string
+  description: string
+  keywords?: string[]
+  locale?: string
+  /** Path below the locale, without slashes: "" for the home page, "blog", "careers/123". */
+  path?: string
+  image?: string
+  noindex?: boolean
+}
 
-  // Generate alternate language URLs
-  const alternates: { languages?: Record<string, string> } = {}
-  if (i18n.locales.length > 1) {
-    alternates.languages = {}
-    i18n.locales.forEach((loc) => {
-      const altPath = path ? `/${path}` : ""
-      alternates.languages![loc] = `${baseUrl}/${loc}${altPath}`.replace(/([^:]\/)\/+/g, "$1")
-    })
-  }
+export function buildMetadata({
+  title,
+  description,
+  keywords,
+  locale = i18n.defaultLocale,
+  path = "",
+  image = images.hero,
+  noindex = false,
+}: MetadataConfig): Metadata {
+  const url = pageUrl(locale, path)
 
-  const metadata: Metadata = {
+  return {
     // Titles that already name the company skip the layout's "| Matbud ..." template, so the brand isn't repeated.
     title: title.includes("Matbud") ? { absolute: title } : title,
     description,
-    keywords: Array.isArray(keywords) ? keywords.join(", ") : keywords,
+    keywords: keywords?.join(", "),
     alternates: {
       canonical: url,
-      ...alternates,
+      ...(i18n.locales.length > 1 && {
+        languages: Object.fromEntries(i18n.locales.map((loc) => [loc, pageUrl(loc, path)])),
+      }),
     },
     openGraph: {
-      type: type === "article" ? "article" : "website",
+      type: "website",
       locale: locale === "pl" ? "pl_PL" : "en_US",
       url,
       title,
       description,
-      siteName: "Matbud Systemy Ppoż.",
-      images: [
-        {
-          url: ogImage,
-          alt: title,
-        },
-      ],
-      ...(type === "article" && {
-        publishedTime,
-        modifiedTime,
-        authors: authors || [],
-      }),
+      siteName: company.name,
+      // Social networks don't render SVG previews, so this defaults to the hero photo.
+      images: [{ url: image, alt: title }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [ogImage],
+      images: [image],
     },
     robots: {
       index: !noindex,
-      follow: !nofollow,
+      follow: true,
       googleBot: {
         index: !noindex,
-        follow: !nofollow,
+        follow: true,
         "max-video-preview": -1,
         "max-image-preview": "large",
         "max-snippet": -1,
       },
     },
   }
-
-  return metadata
 }
 
-// Structured Data Generators
-export function generateOrganizationSchema() {
+export function organizationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": organizationId,
-    name: "Matbud Systemy Ppoż. Sp. z o.o.",
-    alternateName: "Matbud Systemy Ppoż.",
+    name: company.legalName,
+    alternateName: company.name,
     url: baseUrl,
-    logo: `${baseUrl}/logo_pelne_tlo_w_tarczy.svg`,
-    description:
-      "Profesjonalne systemy przeciwpożarowe, instalacja SSP, oddymianie, oświetlenie awaryjne. Serwis, konserwacja i audyty PPOŻ w całej Polsce.",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Słocin 36F",
-      addressLocality: "Grodzisk Wielkopolski",
-      postalCode: "62-065",
-      addressCountry: "PL",
-    },
+    logo: company.logo,
+    description,
+    address: postalAddress,
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: "+48-61-448-10-28",
+      telephone: schemaPhone,
       contactType: "customer service",
-      email: "matbud@m-so.pl",
+      email: company.email,
       areaServed: "PL",
       availableLanguage: ["Polish"],
     },
@@ -137,32 +120,25 @@ export function generateOrganizationSchema() {
   }
 }
 
-export function generateLocalBusinessSchema(locale: string = "pl") {
+export function localBusinessSchema(locale: string) {
+  const polish = locale === "pl"
   return {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     "@id": `${baseUrl}/#localbusiness`,
     parentOrganization: { "@id": organizationId },
-    name: "Matbud Systemy Ppoż. Sp. z o.o.",
-    image: `${baseUrl}/logo_pelne_tlo_w_tarczy.svg`,
-    description:
-      locale === "pl"
-        ? "Profesjonalne systemy przeciwpożarowe, instalacja SSP, oddymianie, oświetlenie awaryjne. Serwis, konserwacja i audyty PPOŻ w całej Polsce."
-        : "Professional fire protection systems, SSP installation, smoke extraction, emergency lighting. Service, maintenance and PPOŻ audits throughout Poland.",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Słocin 36F",
-      addressLocality: "Grodzisk Wielkopolski",
-      postalCode: "62-065",
-      addressCountry: "PL",
-    },
+    name: company.legalName,
+    image: company.logo,
+    description: polish
+      ? description
+      : "Professional fire protection systems, SSP installation, smoke extraction, emergency lighting. Service, maintenance and PPOŻ audits throughout Poland.",
+    address: postalAddress,
     geo: {
       "@type": "GeoCoordinates",
-      latitude: 52.2276,
-      longitude: 16.3654,
+      ...company.geo,
     },
-    telephone: "+48-61-448-10-28",
-    email: "matbud@m-so.pl",
+    telephone: schemaPhone,
+    email: company.email,
     url: baseUrl,
     priceRange: "$$",
     openingHoursSpecification: [
@@ -179,54 +155,21 @@ export function generateLocalBusinessSchema(locale: string = "pl") {
     },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: locale === "pl" ? "Usługi przeciwpożarowe" : "Fire protection services",
-      itemListElement: [
-        {
-          "@type": "Offer",
-          itemOffered: {
-            "@type": "Service",
-            name: "Systemy Sygnalizacji Pożaru (SSP)",
-            description: "Instalacja i serwis systemów sygnalizacji pożaru",
-          },
-        },
-        {
-          "@type": "Offer",
-          itemOffered: {
-            "@type": "Service",
-            name: "Systemy Oddymiania",
-            description: "Instalacja i serwis systemów oddymiania",
-          },
-        },
-        {
-          "@type": "Offer",
-          itemOffered: {
-            "@type": "Service",
-            name: "Oświetlenie Awaryjne",
-            description: "Instalacja i serwis oświetlenia awaryjnego",
-          },
-        },
-        {
-          "@type": "Offer",
-          itemOffered: {
-            "@type": "Service",
-            name: "Konserwacja Systemów PPOŻ",
-            description: "Regularna konserwacja i serwis systemów przeciwpożarowych",
-          },
-        },
-        {
-          "@type": "Offer",
-          itemOffered: {
-            "@type": "Service",
-            name: "Audyty Przeciwpożarowe",
-            description: "Profesjonalne audyty bezpieczeństwa przeciwpożarowego",
-          },
-        },
-      ],
+      name: polish ? "Usługi przeciwpożarowe" : "Fire protection services",
+      itemListElement: offeredServices.map(([name, description]) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name, description },
+      })),
     },
   }
 }
 
-export function generateBreadcrumbSchema(items: Array<{ name: string; url: string }>) {
+export interface BreadcrumbItem {
+  name: string
+  url: string
+}
+
+export function breadcrumbSchema(items: BreadcrumbItem[]) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -240,50 +183,13 @@ export function generateBreadcrumbSchema(items: Array<{ name: string; url: strin
   }
 }
 
-export function generateArticleSchema(
-  title: string,
-  description: string,
-  url: string,
-  image: string,
-  publishedTime: string,
-  modifiedTime?: string,
-  author?: string
-) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: title,
-    description,
-    image: image,
-    datePublished: publishedTime,
-    dateModified: modifiedTime || publishedTime,
-    author: {
-      "@type": "Organization",
-      name: author || "Matbud Systemy Ppoż. Sp. z o.o.",
-      url: baseUrl,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "Matbud Systemy Ppoż. Sp. z o.o.",
-      logo: {
-        "@type": "ImageObject",
-        url: `${baseUrl}/logo_pelne_tlo_w_tarczy.svg`,
-      },
-    },
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": url,
-    },
-  }
-}
-
-export function generateWebSiteSchema() {
+export function webSiteSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": websiteId,
-    name: "Matbud Systemy Ppoż.",
-    alternateName: "Matbud Systemy Ppoż. Sp. z o.o.",
+    name: company.name,
+    alternateName: company.legalName,
     url: baseUrl,
     inLanguage: "pl-PL",
     publisher: { "@id": organizationId },

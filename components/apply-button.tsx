@@ -1,30 +1,24 @@
-"use client"
+import type { ReactNode } from "react"
+import { Button, type ButtonProps } from "@/components/ui/button"
+import { company } from "@/lib/company"
 
-import { Button } from "@/components/ui/button"
-
-interface ApplyButtonProps {
+/** Opens the visitor's mail app with an application for the given job. */
+export function ApplyButton({
+  jobTitle,
+  children,
+  size,
+  className,
+}: {
   jobTitle: string
-  children: React.ReactNode
-  variant?: "default" | "outline"
-  size?: "default" | "sm" | "lg"
+  children: ReactNode
+  size?: ButtonProps["size"]
   className?: string
-}
-
-export function ApplyButton({ jobTitle, children, variant = "default", size = "default", className }: ApplyButtonProps) {
-  const handleApply = () => {
-    const subject = encodeURIComponent(`Aplikacja na stanowisko: ${jobTitle}`)
-    const mailtoLink = `mailto:praca@matbud.net?subject=${subject}`
-    window.open(mailtoLink, '_blank')
-  }
+}) {
+  const subject = encodeURIComponent(`Aplikacja na stanowisko: ${jobTitle}`)
 
   return (
-    <Button 
-      onClick={handleApply}
-      variant={variant}
-      size={size}
-      className={className}
-    >
-      {children}
+    <Button asChild size={size} className={className}>
+      <a href={`mailto:${company.careersEmail}?subject=${subject}`}>{children}</a>
     </Button>
   )
-} 
+}

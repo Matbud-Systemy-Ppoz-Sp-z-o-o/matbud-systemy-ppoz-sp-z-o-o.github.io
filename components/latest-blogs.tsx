@@ -3,29 +3,20 @@ import Image from "next/image"
 import { ArrowRight } from "lucide-react"
 import { getAllPosts } from "@/lib/blog"
 import { formatDate } from "@/lib/utils"
+import { images } from "@/lib/company"
+import type { Dictionary } from "@/lib/dictionaries"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
-interface Dictionary {
-  title: string;
-  subtitle: string;
-  viewAllButton: string;
-  readMore: string;
-}
-
-interface LatestBlogsProps {
-  locale: string;
-  dictionary: Dictionary;
-}
-
-export default async function LatestBlogs({ locale, dictionary }: LatestBlogsProps) {
-  const allPosts = await getAllPosts(locale)
-  const latestPosts = allPosts.slice(0, 3) // Get the 3 most recent posts
-
-  // Don't render the section if there are no posts
-  if (allPosts.length === 0) {
-    return null
-  }
+export default async function LatestBlogs({
+  locale,
+  dictionary,
+}: {
+  locale: string
+  dictionary: Dictionary["latestBlogs"]
+}) {
+  const latestPosts = (await getAllPosts(locale)).slice(0, 3)
+  if (latestPosts.length === 0) return null
 
   return (
     <section id="blog" className="py-16 md:py-24 bg-muted/30 border-t border-border">
@@ -49,9 +40,10 @@ export default async function LatestBlogs({ locale, dictionary }: LatestBlogsPro
             <Card key={post.slug} className="group overflow-hidden flex flex-col h-full hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg border border-border">
               <div className="relative h-48 w-full overflow-hidden">
                 <Image
-                  src={post.coverImage || "https://matbud.net/placeholder.svg?height=200&width=400"}
+                  src={post.coverImage || images.placeholder}
                   alt={post.title}
                   fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover transition-transform duration-300 group-hover:scale-105"
                 />
               </div>

@@ -3,16 +3,9 @@
 import { useState, useEffect } from "react"
 import { X } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button-variants"
+import type { Dictionary } from "@/lib/dictionaries"
 
-interface Dictionary {
-  title: string;
-  description: string;
-  necessaryOnly: string;
-  acceptAll: string;
-  close: string;
-}
-
-export function CookieConsent({ dictionary }: { dictionary: Dictionary }) {
+export function CookieConsent({ dictionary }: { dictionary: Dictionary["cookieConsent"] }) {
   const [isVisible, setIsVisible] = useState(false)
 
   useEffect(() => {
@@ -31,7 +24,7 @@ export function CookieConsent({ dictionary }: { dictionary: Dictionary }) {
     setIsVisible(false)
   }
 
-  if (!isVisible || !dictionary) return null
+  if (!isVisible) return null
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 p-4 md:p-6 bg-background border-t shadow-lg">

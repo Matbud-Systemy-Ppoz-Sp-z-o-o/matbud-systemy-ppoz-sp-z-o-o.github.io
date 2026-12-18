@@ -1,35 +1,10 @@
 import Link from "next/link"
 import Image from "next/image"
 import type { City } from "@/lib/cities"
+import type { Dictionary } from "@/lib/dictionaries"
+import { footerNav, navLinks } from "@/lib/navigation"
 
-interface Dictionary {
-  footer: {
-    description: string
-    quickLinks: string
-    locations: string
-    contact: string
-    allRightsReserved: string
-    privacyPolicy: string
-    termsOfService: string
-    companyLogoAlt: string
-    address: string
-    phone: string
-    email: string
-  }
-  navigation: {
-    services: string
-    about: string
-    certificates: string
-    clients: string
-    blog: string
-    careers: string
-    contact: string
-  }
-  common: {
-    companyName: string
-    companyNameShort: string
-  }
-}
+const link = "text-muted-foreground hover:text-primary transition-colors"
 
 export function Footer({
   locale,
@@ -37,18 +12,16 @@ export function Footer({
   cities,
 }: {
   locale: string
-  dictionary: Dictionary
-  cities?: City[]
+  dictionary: Pick<Dictionary, "footer" | "navigation" | "common">
+  cities: City[]
 }) {
-  const footerCities = cities?.slice(0, 5) || []
-
   return (
     <footer className="relative bg-muted py-12 border-t border-border">
       <div aria-hidden="true" className="flame-bar absolute inset-x-0 top-0 h-1" />
       <div className="container grid gap-8 md:grid-cols-2 lg:grid-cols-3">
         <div>
           <Link href={`/${locale}`} className="flex items-center gap-2 mb-4">
-            <Image src="/logo.svg" alt={dictionary.footer.companyLogoAlt} width={37} height={40} priority />
+            <Image src="/logo.svg" alt={dictionary.footer.companyLogoAlt} width={37} height={40} />
             <span className="font-display font-bold text-xl tracking-tight">{dictionary.common.companyNameShort}</span>
           </Link>
           <p className="text-muted-foreground">{dictionary.footer.description}</p>
@@ -57,53 +30,24 @@ export function Footer({
         <div>
           <h3 className="font-semibold text-lg mb-4">{dictionary.footer.quickLinks}</h3>
           <ul className="space-y-2">
-            <li>
-              <Link 
-                href={`/${locale}#services`} 
-                className="text-muted-foreground hover:text-primary transition-colors"
-                aria-label={dictionary.navigation.services}
-              >
-                {dictionary.navigation.services}
-              </Link>
-            </li>
-            <li>
-              <Link 
-                href={`/${locale}#about`} 
-                className="text-muted-foreground hover:text-primary transition-colors"
-                aria-label={dictionary.navigation.about}
-              >
-                {dictionary.navigation.about}
-              </Link>
-            </li>
-            <li>
-              <Link
-                href={`/${locale}/careers`}
-                className="text-muted-foreground hover:text-primary transition-colors"
-                aria-label={dictionary.navigation.careers}
-              >
-                {dictionary.navigation.careers}
-              </Link>
-            </li>
-            <li>
-              <Link 
-                href={`/${locale}#contact`} 
-                className="text-muted-foreground hover:text-primary transition-colors"
-                aria-label={dictionary.navigation.contact}
-              >
-                {dictionary.navigation.contact}
-              </Link>
-            </li>
+            {navLinks(footerNav, locale, dictionary.navigation).map(({ href, label }) => (
+              <li key={href}>
+                <Link href={href} className={link}>
+                  {label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
         <div>
           <h3 className="font-semibold text-lg mb-4">{dictionary.footer.locations}</h3>
           <ul className="space-y-2">
-            {footerCities.map((city) => (
+            {cities.slice(0, 5).map((city) => (
               <li key={city.slug}>
                 <Link
                   href={`/${locale}/${city.slug}`}
-                  className="text-muted-foreground hover:text-primary transition-colors"
+                  className={link}
                   aria-label={`${dictionary.footer.locations}: ${city.name}`}
                 >
                   {city.name}
@@ -118,8 +62,8 @@ export function Footer({
           <address className="not-italic space-y-2 text-muted-foreground">
             <p>{dictionary.footer.address}</p>
             <p className="mt-4">
-              <a 
-                href={`tel:${dictionary.footer.phone.replace(/\s/g, "")}`} 
+              <a
+                href={`tel:${dictionary.footer.phone.replace(/\s/g, "")}`}
                 className="hover:text-primary transition-colors"
                 aria-label={`Telefon: ${dictionary.footer.phone}`}
               >
@@ -127,8 +71,8 @@ export function Footer({
               </a>
             </p>
             <p>
-              <a 
-                href={`mailto:${dictionary.footer.email}`} 
+              <a
+                href={`mailto:${dictionary.footer.email}`}
                 className="hover:text-primary transition-colors"
                 aria-label={`Email: ${dictionary.footer.email}`}
               >

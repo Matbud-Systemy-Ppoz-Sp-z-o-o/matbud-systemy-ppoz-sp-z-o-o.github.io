@@ -2,7 +2,7 @@ export type Job = {
   id: string
   title: string
   location: string
-  type: 'full-time' | 'part-time' | 'contract'
+  type: "full-time" | "part-time" | "contract"
   experience: string
   description: string
   requirements: string[]
@@ -11,11 +11,13 @@ export type Job = {
   isActive: boolean
 }
 
-export async function getJobs(): Promise<Job[]> {
-  return []
+const jobs: Job[] = []
+
+/** Openings shown on the careers page. */
+export async function getActiveJobs(): Promise<Job[]> {
+  return jobs.filter((job) => job.isActive)
 }
 
 export async function getJobById(id: string): Promise<Job | undefined> {
-  const jobs = await getJobs()
-  return jobs.find(job => job.id === id)
+  return (await getActiveJobs()).find((job) => job.id === id)
 }

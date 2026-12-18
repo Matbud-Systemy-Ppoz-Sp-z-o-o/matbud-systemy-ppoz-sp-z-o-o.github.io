@@ -1,10 +1,10 @@
-import type React from "react"
+import type { ReactNode } from "react"
 import type { Metadata } from "next"
 import { Archivo, Inter } from "next/font/google"
 import { getDictionary } from "@/lib/dictionaries"
 import { i18n } from "@/lib/i18n-config"
-import { generateMetadata as generateSEOMetadata } from "@/lib/seo"
-import { StructuredData } from "@/components/structured-data"
+import { buildMetadata, organizationSchema, webSiteSchema } from "@/lib/seo"
+import { JsonLd } from "@/components/structured-data"
 
 import "@/app/globals.css"
 
@@ -25,25 +25,20 @@ const inter = Inter({
 })
 
 export async function generateMetadata(): Promise<Metadata> {
-  const dict = await getDictionary(i18n.defaultLocale)
-  
-  const baseMetadata = generateSEOMetadata({
-    title: dict.common.defaultTitle,
-    description: dict.common.defaultDescription,
-    keywords: dict.common.keywords,
-    locale: i18n.defaultLocale,
-    path: "",
-    type: "website",
-  })
-  
+  const { common } = await getDictionary(i18n.defaultLocale)
+
   return {
-    ...baseMetadata,
+    ...buildMetadata({
+      title: common.defaultTitle,
+      description: common.defaultDescription,
+      keywords: common.keywords,
+    }),
     title: {
-      default: dict.common.defaultTitle,
-      template: dict.common.titleTemplate,
+      default: common.defaultTitle,
+      template: common.titleTemplate,
     },
-    authors: [{ name: dict.common.companyName }],
-    creator: dict.common.companyName,
+    authors: [{ name: common.companyName }],
+    creator: common.companyName,
     manifest: "/site.webmanifest",
     icons: {
       icon: "/favicon.ico",
@@ -53,11 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pl" className={`${archivo.variable} ${inter.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
@@ -67,8 +58,8 @@ export default function RootLayout({
             __html: `try{var t=localStorage.getItem("theme");document.documentElement.classList.add(t==="light"?"light":t==="system"&&!matchMedia("(prefers-color-scheme: dark)").matches?"light":"dark")}catch(e){document.documentElement.classList.add("dark")}`,
           }}
         />
-        <StructuredData type="organization" />
-        <StructuredData type="website" />
+        <JsonLd schema={organizationSchema()} />
+        <JsonLd schema={webSiteSchema()} />
       </head>
       <body>{children}</body>
     </html>

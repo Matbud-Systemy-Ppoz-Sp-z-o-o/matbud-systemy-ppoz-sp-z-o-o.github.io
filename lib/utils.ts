@@ -1,27 +1,17 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 
+const dateLocales: Record<string, string> = { pl: "pl-PL", en: "en-US" }
+
+/** A date like "17 grudnia 2026" in the page's language. */
 export function formatDate(dateString: string, locale: string): string {
-  const date = new Date(dateString)
-  const localeMap: Record<string, string> = {
-    pl: "pl-PL",
-    en: "en-US",
-  }
-  const intlLocale = localeMap[locale] || "pl-PL"
-  const options: Intl.DateTimeFormatOptions = {
+  return new Date(dateString).toLocaleDateString(dateLocales[locale] ?? "pl-PL", {
     year: "numeric",
     month: "long",
     day: "numeric",
-  }
-
-  try {
-    return date.toLocaleDateString(intlLocale, options)
-  } catch {
-    return date.toLocaleDateString("pl-PL", options)
-  }
+  })
 }
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
-

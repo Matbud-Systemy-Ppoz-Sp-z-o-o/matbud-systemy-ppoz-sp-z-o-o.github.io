@@ -4,6 +4,7 @@ import { useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import { Menu } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button-variants"
+import type { HeaderDictionary } from "@/components/header"
 
 const loadMobileMenuSheet = () => import("@/components/mobile-menu-sheet")
 
@@ -11,18 +12,7 @@ const loadMobileMenuSheet = () => import("@/components/mobile-menu-sheet")
 // are only downloaded when the menu is about to be opened.
 const MobileMenuSheet = dynamic(loadMobileMenuSheet, { ssr: false })
 
-export interface MobileMenuDictionary {
-  navigation: {
-    services: string;
-    about: string;
-    contact: string;
-    careers: string;
-    blog: string;
-  };
-  common: {
-    menu: string;
-  };
-}
+export type MobileMenuDictionary = Pick<HeaderDictionary, "navigation"> & { common: Pick<HeaderDictionary["common"], "menu"> }
 
 export default function MobileMenu({ locale, dictionary }: { locale: string; dictionary: MobileMenuDictionary }) {
   const [open, setOpen] = useState(false)

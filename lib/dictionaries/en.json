@@ -413,7 +413,6 @@
      "description": "Stay up-to-date with the latest fire safety news, tips, and industry insights",
      "readMore": "Read more",
      "backToBlog": "Back to blog",
-     "postNotFound": "Post not found",
      "noPosts": "There are currently no blog posts available. New articles will be published soon."
     },
     "cityPage": {
@@ -421,22 +420,12 @@
      "intro": "Matbud Systemy Ppoż. sp. z o.o. is an experienced provider of professional fire safety services in {city} and surrounding areas. We offer comprehensive solutions: installation, maintenance and service of fire alarm systems (SSP), smoke ventilation, emergency lighting, and compliance audits.",
      "servicesTitle": "Fire Protection Services in {city} - Installation, Service, Maintenance",
      "servicesDescription": "Comprehensive fire safety services for businesses, offices, warehouses and residential buildings in {city}. Professional installation, regular maintenance and emergency service of fire protection systems:",
-     "servicesList": [
-      "Fire alarm system installation and maintenance",
-      "Sprinkler system design and installation",
-      "Emergency lighting solutions",
-      "Fire safety inspections and compliance audits",
-      "24/7 emergency service and repairs",
-      "Fire safety training for your staff"
-     ],
      "whyChooseTitle": "Why Choose Matbud Systemy Ppoż. sp. z o.o.",
      "whyChooseDescription": "As a leader in fire safety solutions in {city}, we offer over 30 years of experience in designing, installing and servicing fire protection systems. Our certified technicians are well-versed in local fire regulations. We have completed over 5000 projects, ensuring the highest safety standards and compliance with PN-EN standards and building regulations. We guarantee quick response to emergencies thanks to our 24/7 service.",
      "ctaButton": "Contact our team",
-     "certifiedTechs": "Certified Technicians",
      "support": "Emergency Support",
      "contactTitle": "Contact us",
-     "contactSubtitle": "Fill out the form below and our local team will get back to you shortly",
-     "formTitle": "Send us a message"
+     "contactSubtitle": "Fill out the form below and our local team will get back to you shortly"
     },
     "termsOfService": {
      "title": "Terms of Service",
@@ -668,8 +657,6 @@
     "cookieConsent": {
      "title": "Cookie Notice",
      "description": "We do not collect any cookies on this website.",
-     "acceptAll": "Accept all",
-     "necessaryOnly": "Necessary only",
      "close": "Close"
     },
     "notFound": {

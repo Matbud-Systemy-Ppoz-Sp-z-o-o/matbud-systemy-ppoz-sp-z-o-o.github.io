@@ -1,146 +1,103 @@
-import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { getDictionary } from "@/lib/dictionaries";
-import { getCities } from "@/lib/cities";
-import { generateMetadata as generateSEOMetadata, baseUrl } from "@/lib/seo";
-import { StructuredData } from "@/components/structured-data";
-import { Shield, Bell, Droplets, FileCheck, Wrench, Building, MapPin, Phone, Mail } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import GoogleMapsClient from "@/components/google-maps-client";
-import { i18n } from "@/lib/i18n-config";
+import type { Metadata } from "next"
+import Image from "next/image"
+import Link from "next/link"
+import { notFound } from "next/navigation"
+import { Shield, Bell, Droplets, FileCheck, Wrench, Building, MapPin, Phone, Mail } from "lucide-react"
+import { getDictionary } from "@/lib/dictionaries"
+import { getCities } from "@/lib/cities"
+import { company, images, phoneHref } from "@/lib/company"
+import { buildMetadata } from "@/lib/seo"
+import { i18n } from "@/lib/i18n-config"
+import { Breadcrumbs } from "@/components/structured-data"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { ContactInfoItem } from "@/components/ui/contact-info-item"
+import { StatList } from "@/components/stat-list"
+import GoogleMapsClient from "@/components/google-maps-client"
 
-// Type definition for the specific route parameters
-type CityParams = {
-  locale: string;
-  city: string;
-};
+type Props = { params: Promise<{ locale: string; city: string }> }
 
-// Interface for page props
-interface PageProps {
-  params: Promise<{ locale: string; city: string }>;
+export const dynamicParams = false
+
+// Only active locales get city pages; inactive ones get redirects (scripts/generate-locale-redirects.js).
+export async function generateStaticParams() {
+  const cities = await getCities()
+  return i18n.locales.flatMap((locale) => cities.map((city) => ({ locale, city: city.slug })))
 }
 
-// Disable dynamic params
-export const dynamicParams = false;
-
-// Generates static paths for all city pages during the build
-export async function generateStaticParams(): Promise<CityParams[]> {
-  const cities = await getCities();
-  // Only active locales get pages; inactive ones get redirects (scripts/generate-locale-redirects.js)
-  const locales = i18n.locales;
-
-  // Handle case where cities might be undefined or empty
-  if (!cities || cities.length === 0) {
-    return [{ locale: "pl", city: "placeholder" }];
-  }
-
-  return locales.flatMap(locale =>
-    cities.map(city => ({
-      locale,
-      city: city.slug
-    }))
-  );
+async function findCity(locale: string, slug: string) {
+  // The locale selects the declined city names ("w Warszawie", "we Wrocławiu").
+  return (await getCities(locale)).find((city) => city.slug === slug)
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { locale, city } = await params;
-  // The locale selects the declined city names used in the title and description.
-  const cities = await getCities(locale);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, city } = await params
+  const cityData = await findCity(locale, city)
+  if (!cityData) return {}
 
-  // Find the specific city data based on the slug from params
-  const cityData = cities.find(c => c.slug === city);
-
-  // Handle case where city data is not found
-  if (!cityData) {
-    return {
-      title: "City Not Found",
-    };
-  }
-
-  // Return dynamic metadata based on the city data
   // `conjugation` is the locative form with its preposition ("w Warszawie", "we Wrocławiu").
-  const title = `Systemy przeciwpożarowe ${cityData.conjugation} | Matbud Systemy Ppoż.`;
-  const description = `Systemy przeciwpożarowe ${cityData.conjugation} i okolicach: montaż, serwis i konserwacja SSP, oddymiania oraz oświetlenia awaryjnego. Projekty, audyty i przeglądy ppoż. Ponad 30 lat doświadczenia.`;
-  
-  return generateSEOMetadata({
-    title,
-    description,
+  const { name, conjugation } = cityData
+  return buildMetadata({
+    title: `Systemy przeciwpożarowe ${conjugation} | ${company.name}`,
+    description: `Systemy przeciwpożarowe ${conjugation} i okolicach: montaż, serwis i konserwacja SSP, oddymiania oraz oświetlenia awaryjnego. Projekty, audyty i przeglądy ppoż. Ponad 30 lat doświadczenia.`,
     keywords: [
-      `systemy przeciwpożarowe ${cityData.name}`,
-      `ochrona przeciwpożarowa ${cityData.name}`,
-      `instalacje ppoż ${cityData.name}`,
-      `serwis systemów przeciwpożarowych ${cityData.name}`,
-      `systemy sygnalizacji pożaru ${cityData.name}`,
-      `oddymianie ${cityData.name}`,
-      `oświetlenie awaryjne ${cityData.name}`,
-      `konserwacja ppoż ${cityData.name}`,
-      `audyt przeciwpożarowy ${cityData.name}`,
-      `certyfikacja ppoż ${cityData.name}`,
-    ],
+      "systemy przeciwpożarowe",
+      "ochrona przeciwpożarowa",
+      "instalacje ppoż",
+      "serwis systemów przeciwpożarowych",
+      "systemy sygnalizacji pożaru",
+      "oddymianie",
+      "oświetlenie awaryjne",
+      "konserwacja ppoż",
+      "audyt przeciwpożarowy",
+      "certyfikacja ppoż",
+    ].map((keyword) => `${keyword} ${name}`),
     locale,
     path: city,
-    type: "website",
-    image: "https://matbud.net/images/gallery/cities.webp",
-  });
+    image: images.cities,
+  })
 }
 
-export default async function CityPage({ params }: PageProps) {
-  const { locale, city } = await params;
+// One icon per service card, in the order of dictionary.services.services.
+const serviceIcons = [Shield, Droplets, Bell, FileCheck, Wrench, Building]
 
-  // Fetch dictionary and city data concurrently
-  const [dict, cities] = await Promise.all([
-    getDictionary(locale),
-    getCities(locale)
-  ]);
+export default async function CityPage({ params }: Props) {
+  const { locale, city } = await params
+  const [dict, cityData] = await Promise.all([getDictionary(locale), findCity(locale, city)])
+  if (!cityData) notFound()
 
-  // Find the specific city data using the slug
-  const cityData = cities.find(c => c.slug === city);
+  const { cityPage, contact, aboutUs } = dict
+  const withCity = (text: string) => text.replace(/{city}/g, cityData.conjugation)
 
-  // If no city data is found for the given slug, render the 404 page
-  if (!cityData) {
-    notFound();
-  }
-
-  const replaceCity = (text: string | undefined): string => {
-    if (text === undefined) return "";
-    return text.replace(/{city}/g, cityData.conjugation);
-  };
-
-  const cityUrl = `${baseUrl}/${locale}/${city}`
-  const cityBreadcrumb = replaceCity(dict.breadcrumbs.cityPage)
+  const stats = [aboutUs.stats[0], aboutUs.stats[1], { value: "24/7", label: cityPage.support }]
 
   return (
     <>
-      <StructuredData
-        type="breadcrumb"
-        data={[
-          { name: dict.breadcrumbs.home, url: `${baseUrl}/${locale}` },
-          { name: cityBreadcrumb, url: cityUrl },
-        ]}
+      <Breadcrumbs
+        locale={locale}
+        home={dict.breadcrumbs.home}
+        crumbs={[{ name: withCity(dict.breadcrumbs.cityPage), path: city }]}
       />
       <section className="bg-linear-to-r from-primary-dark to-primary dark:from-black/70 dark:via-black/50 dark:to-black/30 py-16 md:py-24 text-white">
         <div className="container">
           <div className="grid md:grid-cols-2 gap-12 items-start">
             <div className="space-y-6">
               <h1 className="text-4xl font-bold tracking-tight">
-                {replaceCity(dict.cityPage?.title)}
+                {withCity(cityPage.title)}
               </h1>
-              <p className="text-xl">{replaceCity(dict.cityPage?.intro)}</p>
+              <p className="text-xl">{withCity(cityPage.intro)}</p>
               <div className="pt-4">
                 <Button asChild size="lg" className="bg-white text-primary hover:bg-gray-100">
                   <Link href="#contact-form">
-                    {replaceCity(dict.cityPage?.ctaButton)}
+                    {withCity(cityPage.ctaButton)}
                   </Link>
                 </Button>
               </div>
             </div>
             <div className="relative h-[400px] rounded-lg overflow-hidden shadow-lg">
               <Image
-                src="https://matbud.net/images/gallery/cities.webp"
-                alt={`Systemy przeciwpożarowe ${cityData.conjugation} - Matbud Systemy Ppoż.`}
+                src={images.cities}
+                alt={`Systemy przeciwpożarowe ${cityData.conjugation} - ${company.name}`}
                 fill
                 sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, (max-width: 1400px) 50vw, 650px"
                 className="object-cover"
@@ -157,28 +114,20 @@ export default async function CityPage({ params }: PageProps) {
         <div className="container">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
-              {replaceCity(dict.cityPage?.servicesTitle)}
+              {withCity(cityPage.servicesTitle)}
             </h2>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              {replaceCity(dict.cityPage?.servicesDescription)}
+              {withCity(cityPage.servicesDescription)}
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
             {dict.services.services.map((service, index) => {
-              const serviceIcons = [
-                { icon: <Shield className="h-10 w-10 text-primary" />, name: "Fire Alarm Systems" },
-                { icon: <Droplets className="h-10 w-10 text-primary" />, name: "Sprinkler Systems" },
-                { icon: <Bell className="h-10 w-10 text-primary" />, name: "Emergency Lighting" },
-                { icon: <FileCheck className="h-10 w-10 text-primary" />, name: "Fire Safety Inspections" },
-                { icon: <Wrench className="h-10 w-10 text-primary" />, name: "Maintenance Services" },
-                { icon: <Building className="h-10 w-10 text-primary" />, name: "Building Compliance" },
-              ];
-
+              const Icon = serviceIcons[index]
               return (
                 <Card key={index} className="border-2 border-muted hover:border-primary/50 transition-colors h-full flex flex-col">
                   <CardHeader className="shrink-0">
-                    <div className="mb-4">{serviceIcons[index].icon}</div>
+                    <div className="mb-4"><Icon className="h-10 w-10 text-primary" /></div>
                     <CardTitle className="text-lg">{service.title}</CardTitle>
                     <CardDescription className="text-sm">{service.description}</CardDescription>
                   </CardHeader>
@@ -190,10 +139,10 @@ export default async function CityPage({ params }: PageProps) {
                     </ul>
                   </CardContent>
                 </Card>
-              );
+              )
             })}
           </div>
-          
+
           <div className="text-center mt-12">
             <p className="text-lg text-muted-foreground italic max-w-3xl mx-auto">
               {dict.services.closingMessage}
@@ -205,33 +154,10 @@ export default async function CityPage({ params }: PageProps) {
       <section className="py-16 md:py-20 bg-muted/50">
         <div className="container">
           <div className="max-w-4xl mx-auto text-center">
-             <h2 className="text-3xl font-bold mb-6">
-                {replaceCity(dict.cityPage?.whyChooseTitle)}
-             </h2>
-             <p className="text-lg mb-12 text-muted-foreground">{replaceCity(dict.cityPage?.whyChooseDescription)}</p>
+            <h2 className="text-3xl font-bold mb-6">{withCity(cityPage.whyChooseTitle)}</h2>
+            <p className="text-lg mb-12 text-muted-foreground">{withCity(cityPage.whyChooseDescription)}</p>
 
-             <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-12">
-                <div className="bg-card p-6 rounded-lg shadow-xs text-center border">
-                  <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-primary/20">
-                    <span className="text-primary text-2xl font-bold">{dict.aboutUs?.stats?.[0]?.value ?? '25+'}</span>
-                  </div>
-                  <h3 className="font-semibold mb-1">{dict.aboutUs?.stats?.[0]?.label ?? 'Lat Doświadczenia'}</h3>
-                </div>
-
-                <div className="bg-card p-6 rounded-lg shadow-xs text-center border">
-                   <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-primary/20">
-                     <span className="text-primary text-xl font-bold">{dict.aboutUs?.stats?.[1]?.value ?? '5000+'}</span>
-                   </div>
-                   <h3 className="font-semibold mb-1">{dict.aboutUs?.stats?.[1]?.label || ''}</h3>
-                 </div>
-
-                <div className="bg-card p-6 rounded-lg shadow-xs text-center border">
-                   <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-primary/20">
-                      <span className="text-primary text-2xl font-bold">24/7</span>
-                   </div>
-                   <h3 className="font-semibold mb-1">{dict.cityPage?.support ?? 'Wsparcie Techniczne'}</h3>
-                 </div>
-             </div>
+            <StatList stats={stats} className="mb-12 text-left" />
           </div>
         </div>
       </section>
@@ -241,64 +167,49 @@ export default async function CityPage({ params }: PageProps) {
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold mb-4">
-                {replaceCity(dict.cityPage?.contactTitle)}
+                {withCity(cityPage.contactTitle)}
               </h2>
-              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">{dict.cityPage?.contactSubtitle}</p>
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">{cityPage.contactSubtitle}</p>
             </div>
 
             <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
               <div className="bg-card p-6 md:p-8 rounded-lg shadow-md border h-full flex flex-col">
-                <h3 className="text-xl font-semibold mb-6">{dict.contact?.contactInfo?.title ?? 'Informacje Kontaktowe'}</h3>
+                <h3 className="text-xl font-semibold mb-6">{contact.contactInfo.title}</h3>
 
                 <div className="space-y-6">
-                  <div className="flex items-start gap-4">
-                    <MapPin className="h-6 w-6 text-primary shrink-0 mt-1" />
-                    <div>
-                      <h4 className="font-medium">{dict.contact?.contactInfo?.addressTitle ?? 'Adres Biura'}</h4>
-                      <address className="not-italic text-muted-foreground">
-                        Słocin 36F<br />
-                        62-065 Grodzisk Wielkopolski
-                      </address>
-                    </div>
-                  </div>
+                  <ContactInfoItem icon={MapPin} title={contact.contactInfo.addressTitle}>
+                    <address className="not-italic text-muted-foreground">
+                      {company.address.street}<br />
+                      {company.address.postalCode} {company.address.city}
+                    </address>
+                  </ContactInfoItem>
 
-                  <div className="flex items-start gap-4">
-                    <Phone className="h-6 w-6 text-primary shrink-0 mt-1" />
-                    <div>
-                       <h4 className="font-medium">{dict.contact?.contactInfo?.phoneTitle ?? 'Telefon'}</h4>
-                       <p className="text-muted-foreground">
-                         <a href="tel:+48614481028" className="hover:text-primary transition-colors duration-200">
-                           +48 61 448 10 28
-                         </a>
-                       </p>
-                     </div>
-                   </div>
+                  <ContactInfoItem icon={Phone} title={contact.contactInfo.phoneTitle}>
+                    <p className="text-muted-foreground">
+                      <a href={phoneHref} className="hover:text-primary transition-colors duration-200">
+                        {company.phone}
+                      </a>
+                    </p>
+                  </ContactInfoItem>
 
-                  <div className="flex items-start gap-4">
-                    <Mail className="h-6 w-6 text-primary shrink-0 mt-1" />
-                    <div>
-                      <h4 className="font-medium">{dict.contact?.contactInfo?.emailTitle ?? 'Email'}</h4>
-                      <p className="text-muted-foreground">
-                        <a
-                          href="mailto:matbud@m-so.pl"
-                          className="hover:text-primary transition-colors duration-200"
-                        >
-                          matbud@m-so.pl
-                        </a>
-                      </p>
-                    </div>
-                  </div>
+                  <ContactInfoItem icon={Mail} title={contact.contactInfo.emailTitle}>
+                    <p className="text-muted-foreground">
+                      <a href={`mailto:${company.email}`} className="hover:text-primary transition-colors duration-200">
+                        {company.email}
+                      </a>
+                    </p>
+                  </ContactInfoItem>
 
                   <div className="mt-8">
-                    <h4 className="font-medium mb-4">{dict.contact?.contactInfo?.hoursTitle ?? 'Godziny Pracy'}</h4>
+                    <h4 className="font-medium mb-4">{contact.contactInfo.hoursTitle}</h4>
                     <ul className="space-y-2 text-muted-foreground">
                       <li className="flex justify-between">
-                        <span>{dict.contact?.contactInfo?.weekdays ?? 'Poniedziałek - Piątek'}</span>
-                        <span>8:00 - 16:00</span>
+                        <span>{contact.contactInfo.weekdays}</span>
+                        <span>{contact.contactInfo.hours}</span>
                       </li>
                       <li className="flex justify-between">
-                        <span>{dict.contact?.contactInfo?.saturday ?? 'Sobota'} - {dict.contact?.contactInfo?.sunday ?? 'Niedziela'}</span>
-                        <span>{dict.contact?.contactInfo?.closed ?? 'Zamknięte'}</span>
+                        <span>{contact.contactInfo.saturday} - {contact.contactInfo.sunday}</span>
+                        <span>{contact.contactInfo.closed}</span>
                       </li>
                     </ul>
                   </div>
@@ -313,5 +224,5 @@ export default async function CityPage({ params }: PageProps) {
         </div>
       </section>
     </>
-  );
+  )
 }

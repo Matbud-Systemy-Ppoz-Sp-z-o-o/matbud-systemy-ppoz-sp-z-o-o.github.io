@@ -2,48 +2,33 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { MapPin, Briefcase, ArrowRight } from "lucide-react"
 import { getDictionary } from "@/lib/dictionaries"
-import { getJobs } from "@/content/jobs"
-import { generateMetadata as generateSEOMetadata } from "@/lib/seo"
-import { StructuredData } from "@/components/structured-data"
+import { getActiveJobs } from "@/content/jobs"
+import { buildMetadata } from "@/lib/seo"
+import { Breadcrumbs } from "@/components/structured-data"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { ApplyButton } from "@/components/apply-button"
 
-interface PageProps {
-  params: Promise<{ locale: string }>
+type Props = { params: Promise<{ locale: string }> }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params
+  const { careers } = await getDictionary(locale)
+
+  return buildMetadata({ title: careers.title, description: careers.description, locale, path: "careers" })
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const resolvedParams = await params
-  const locale = resolvedParams.locale
-  const dict = await getDictionary(locale)
-  
-  return generateSEOMetadata({
-    title: dict.careers.title,
-    description: dict.careers.description,
-    locale,
-    path: "careers",
-    type: "website",
-  })
-}
-
-export default async function CareersPage({ params }: PageProps) {
-  const resolvedParams = await params
-  const locale = resolvedParams.locale
-  
-  const dict = await getDictionary(locale)
-  const jobs = await getJobs()
-  const activeJobs = jobs.filter(job => job.isActive)
+export default async function CareersPage({ params }: Props) {
+  const { locale } = await params
+  const [dict, activeJobs] = await Promise.all([getDictionary(locale), getActiveJobs()])
 
   return (
     <div className="min-h-screen">
-      <StructuredData
-        type="breadcrumb"
-        data={[
-          { name: dict.breadcrumbs.home, url: `https://matbud.net/${locale}` },
-          { name: dict.careers.title, url: `https://matbud.net/${locale}/careers` },
-        ]}
+      <Breadcrumbs
+        locale={locale}
+        home={dict.breadcrumbs.home}
+        crumbs={[{ name: dict.careers.title, path: "careers" }]}
       />
       {/* Hero Section */}
       <section className="py-16 md:py-24 bg-linear-to-br from-primary/5 to-primary/10">
@@ -104,7 +89,7 @@ export default async function CareersPage({ params }: PageProps) {
                   <CardHeader>
                     <div className="flex justify-between items-start mb-2">
                       <CardTitle className="text-xl text-foreground">
-                        <Link 
+                        <Link
                           href={`/${locale}/careers/${job.id}`}
                           className="hover:text-primary transition-colors"
                         >
@@ -161,4 +146,4 @@ export default async function CareersPage({ params }: PageProps) {
       </section>
     </div>
   )
-} 
+}

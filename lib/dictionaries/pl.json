@@ -412,7 +412,6 @@
     "description": "Bądź na bieżąco z najnowszymi wiadomościami, poradami i spostrzeżeniami branżowymi dotyczącymi bezpieczeństwa przeciwpożarowego",
     "readMore": "Czytaj więcej",
     "backToBlog": "Powrót do bloga",
-    "postNotFound": "Artykuł nie znaleziony",
     "noPosts": "Aktualnie nie ma dostępnych artykułów. Wkrótce pojawią się nowe wpisy."
   },
   "cityPage": {
@@ -420,22 +419,12 @@
     "intro": "Matbud Systemy Ppoż. sp. z o.o. to doświadczony dostawca profesjonalnych usług z zakresu bezpieczeństwa przeciwpożarowego {city} i okolicach. Oferujemy kompleksowe rozwiązania: instalację, konserwację i serwis systemów sygnalizacji pożaru (SSP), oddymiania, oświetlenia awaryjnego oraz audyty zgodności z przepisami.",
     "servicesTitle": "Usługi Przeciwpożarowe {city} - Instalacja, Serwis, Konserwacja",
     "servicesDescription": "Kompleksowe usługi z zakresu bezpieczeństwa przeciwpożarowego dla firm, biur, magazynów i budynków mieszkalnych {city}. Profesjonalna instalacja, regularna konserwacja i serwis awaryjny systemów PPOŻ:",
-    "servicesList": [
-      "Instalacja i konserwacja systemów sygnalizacji pożaru (SSP/SAP)",
-      "Systemy oddymiania naturalnego i mechanicznego",
-      "Rozwiązania oświetlenia awaryjnego i ewakuacyjnego",
-      "Inspekcje techniczne i audyty zgodności",
-      "Serwis awaryjny i naprawy 24/7",
-      "Usługi zgodności z kodeksem budowlanym"
-    ],
     "whyChooseTitle": "Dlaczego warto wybrać Matbud Systemy Ppoż. sp. z o.o.",
     "whyChooseDescription": "Jako lider w branży bezpieczeństwa przeciwpożarowego {city}, oferujemy ponad 30 lat doświadczenia w projektowaniu, instalacji i serwisie systemów PPOŻ. Nasi certyfikowani technicy doskonale znają lokalne przepisy przeciwpożarowe. Zrealizowaliśmy ponad 5000 projektów, zapewniając najwyższe standardy bezpieczeństwa i zgodność z normami PN-EN oraz przepisami prawa budowlanego. Gwarantujemy szybką reakcję na awarie dzięki serwisowi 24/7.",
     "ctaButton": "Skontaktuj się z naszym zespołem",
-    "certifiedTechs": "Certyfikowani Technicy",
     "support": "Wsparcie Awaryjne",
     "contactTitle": "Skontaktuj się z nami",
-    "contactSubtitle": "Zadzwoń lub napisz do nas. Odpowiemy na pytania i przygotujemy bezpłatną wycenę.",
-    "formTitle": "Wyślij nam wiadomość"
+    "contactSubtitle": "Zadzwoń lub napisz do nas. Odpowiemy na pytania i przygotujemy bezpłatną wycenę."
   },
   "termsOfService": {
     "title": "Warunki Świadczenia Usług",
@@ -531,8 +520,6 @@
   "cookieConsent": {
     "title": "Informacja o plikach cookie",
     "description": "Nie zbieramy żadnych plików cookie na tej stronie internetowej.",
-    "acceptAll": "Akceptuj wszystkie",
-    "necessaryOnly": "Tylko niezbędne",
     "close": "Zamknij"
   },
   "notFound": {

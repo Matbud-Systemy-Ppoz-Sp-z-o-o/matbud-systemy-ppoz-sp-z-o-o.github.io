@@ -4,44 +4,30 @@ import Image from "next/image"
 import { getDictionary } from "@/lib/dictionaries"
 import { getAllPosts } from "@/lib/blog"
 import { formatDate } from "@/lib/utils"
-import { generateMetadata as generateSEOMetadata } from "@/lib/seo"
-import { StructuredData } from "@/components/structured-data"
+import { images } from "@/lib/company"
+import { buildMetadata } from "@/lib/seo"
+import { Breadcrumbs } from "@/components/structured-data"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const resolvedParams = await params
-  const locale = resolvedParams.locale
-  const dict = await getDictionary(locale)
-  
-  return generateSEOMetadata({
-    title: dict.blog.title,
-    description: dict.blog.description,
-    locale,
-    path: "blog",
-    type: "website",
-  })
+type Props = { params: Promise<{ locale: string }> }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params
+  const { blog } = await getDictionary(locale)
+
+  return buildMetadata({ title: blog.title, description: blog.description, locale, path: "blog" })
 }
 
-interface PageProps {
-  params: Promise<{ locale: string }>
-}
-
-export default async function BlogPage({ params }: PageProps) {
-  // Await the params object to get the locale
-  const resolvedParams = await params
-  const locale = resolvedParams.locale
-  
-  const dict = await getDictionary(locale)
-  const posts = await getAllPosts(locale)
+export default async function BlogPage({ params }: Props) {
+  const { locale } = await params
+  const [dict, posts] = await Promise.all([getDictionary(locale), getAllPosts(locale)])
 
   return (
     <section className="container py-12 md:py-24">
-      <StructuredData
-        type="breadcrumb"
-        data={[
-          { name: dict.breadcrumbs.home, url: `https://matbud.net/${locale}` },
-          { name: dict.breadcrumbs.blog, url: `https://matbud.net/${locale}/blog` },
-        ]}
+      <Breadcrumbs
+        locale={locale}
+        home={dict.breadcrumbs.home}
+        crumbs={[{ name: dict.breadcrumbs.blog, path: "blog" }]}
       />
       <div className="text-center mb-12">
         <h1 className="text-4xl font-bold tracking-tight mb-4">{dict.blog.title}</h1>
@@ -57,9 +43,10 @@ export default async function BlogPage({ params }: PageProps) {
             <Card key={post.slug} className="overflow-hidden flex flex-col h-full">
               <div className="relative h-48 w-full">
                 <Image
-                  src={post.coverImage || "https://matbud.net/placeholder.svg?height=200&width=400"}
+                  src={post.coverImage || images.placeholder}
                   alt={post.title}
                   fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover"
                 />
               </div>

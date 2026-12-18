@@ -175,14 +175,6 @@ async function generateSitemap() {
       priority: '0.6'
     });
 
-    // Privacy policy
-    // urls.push({
-    //   loc: `${baseUrl}/${locale}/privacy-policy`,
-    //   lastmod: getLastModifiedOf([path.join('app', '[locale]', 'privacy-policy', 'page.tsx'), dictionaryPath]),
-    //   changefreq: 'yearly',
-    //   priority: '0.3'
-    // });
-
     // Terms of service is a noindex placeholder, so it is not listed.
 
     // City pages

@@ -89,7 +89,7 @@ export default function Clients({ dictionary }: { dictionary: Dictionary }) {
           <Button
             variant="ghost"
             size="icon"
-            className="absolute left-2 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background"
+            className="absolute left-2 inset-y-0 my-auto bg-background/80 hover:bg-background"
             onClick={handlePrevious}
           >
             <ChevronLeft className="h-6 w-6" />
@@ -99,7 +99,7 @@ export default function Clients({ dictionary }: { dictionary: Dictionary }) {
           <Button
             variant="ghost"
             size="icon"
-            className="absolute right-2 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background"
+            className="absolute right-2 inset-y-0 my-auto bg-background/80 hover:bg-background"
             onClick={handleNext}
           >
             <ChevronRight className="h-6 w-6" />

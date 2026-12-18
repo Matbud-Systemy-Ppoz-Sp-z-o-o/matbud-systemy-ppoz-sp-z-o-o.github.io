@@ -1,58 +1,27 @@
-import {
-  generateOrganizationSchema,
-  generateLocalBusinessSchema,
-  generateBreadcrumbSchema,
-  generateArticleSchema,
-  generateWebSiteSchema,
-} from "@/lib/seo"
+import { pageUrl } from "@/lib/company"
+import { breadcrumbSchema } from "@/lib/seo"
 
-interface StructuredDataProps {
-  type: "organization" | "localBusiness" | "breadcrumb" | "article" | "website"
-  data?: any
-  locale?: string
+/** Renders a schema.org object as a JSON-LD script tag. */
+export function JsonLd({ schema }: { schema: object }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
 }
 
-export function StructuredData({ type, data, locale = "pl" }: StructuredDataProps) {
-  let schema: any
-
-  switch (type) {
-    case "organization":
-      schema = generateOrganizationSchema()
-      break
-    case "localBusiness":
-      schema = generateLocalBusinessSchema(locale)
-      break
-    case "breadcrumb":
-      if (!data || !Array.isArray(data)) {
-        return null
-      }
-      schema = generateBreadcrumbSchema(data)
-      break
-    case "article":
-      if (!data) {
-        return null
-      }
-      schema = generateArticleSchema(
-        data.title,
-        data.description,
-        data.url,
-        data.image,
-        data.publishedTime,
-        data.modifiedTime,
-        data.author
-      )
-      break
-    case "website":
-      schema = generateWebSiteSchema()
-      break
-    default:
-      return null
-  }
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  )
+/**
+ * Breadcrumb trail for a page, starting at the locale's home page.
+ * Each crumb gives its path below the locale ("blog", "careers/123").
+ */
+export function Breadcrumbs({
+  locale,
+  home,
+  crumbs = [],
+}: {
+  locale: string
+  home: string
+  crumbs?: Array<{ name: string; path: string }>
+}) {
+  const items = [
+    { name: home, url: pageUrl(locale) },
+    ...crumbs.map((crumb) => ({ name: crumb.name, url: pageUrl(locale, crumb.path) })),
+  ]
+  return <JsonLd schema={breadcrumbSchema(items)} />
 }

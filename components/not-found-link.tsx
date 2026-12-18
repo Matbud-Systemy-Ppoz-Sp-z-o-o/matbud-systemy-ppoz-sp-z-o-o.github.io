@@ -1,36 +1,18 @@
 "use client"
 
+import type { ReactNode } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { i18n } from "@/lib/i18n-config-client"
+import { i18n, isLocale } from "@/lib/i18n-config"
 
-interface NotFoundLinkProps {
-  children: React.ReactNode
-  className?: string
-  fallbackLocale?: string
-}
+/** Links to the home page of the locale in the current URL, or of the default locale. */
+export function NotFoundLink({ children, className }: { children: ReactNode; className?: string }) {
+  const firstSegment = usePathname()?.split("/")[1] ?? ""
+  const locale = isLocale(firstSegment) ? firstSegment : i18n.defaultLocale
 
-export function NotFoundLink({ children, className, fallbackLocale }: NotFoundLinkProps) {
-  const pathname = usePathname()
-  
-  // Extract locale from pathname
-  let locale = fallbackLocale || i18n.defaultLocale
-  if (pathname) {
-    const pathMatch = pathname.match(/^\/(pl|en)(?:\/|$)/)
-    if (pathMatch) {
-      locale = pathMatch[1]
-    }
-  }
-  
-  // Ensure locale is valid
-  if (!i18n.locales.includes(locale as any)) {
-    locale = i18n.defaultLocale
-  }
-  
   return (
     <Link href={`/${locale}`} className={className}>
       {children}
     </Link>
   )
 }
-

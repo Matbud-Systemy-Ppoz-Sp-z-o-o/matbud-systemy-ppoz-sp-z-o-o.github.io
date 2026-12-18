@@ -92,7 +92,7 @@ export default function Certificates({ dictionary }: { dictionary: DictionaryTyp
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="absolute left-2 top-1/2 -translate-y-1/2"
+                    className="absolute left-2 inset-y-0 my-auto"
                     onClick={(e) => {
                       e.stopPropagation()
                       handlePrevious()
@@ -105,7 +105,7 @@ export default function Certificates({ dictionary }: { dictionary: DictionaryTyp
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="absolute right-2 top-1/2 -translate-y-1/2"
+                    className="absolute right-2 inset-y-0 my-auto"
                     onClick={(e) => {
                       e.stopPropagation()
                       handleNext()

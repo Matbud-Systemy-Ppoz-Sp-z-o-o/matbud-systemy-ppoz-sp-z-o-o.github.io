@@ -1,87 +1,48 @@
 "use client"
 
-import type React from "react"
+import type { ReactNode } from "react"
 import { createContext, useContext, useEffect, useState } from "react"
 
 type Theme = "dark" | "light" | "system"
 
-type ThemeProviderProps = {
-  children: React.ReactNode
-  defaultTheme?: Theme
-  attribute?: string
-}
+const themes: readonly string[] = ["light", "dark", "system"]
 
-const initialState: {
-  theme: Theme
-  setTheme: (theme: Theme) => void
-} = {
+const ThemeContext = createContext<{ theme: Theme; setTheme: (theme: Theme) => void }>({
   theme: "dark",
-  setTheme: () => null,
-}
+  setTheme: () => {},
+})
 
-const ThemeProviderContext = createContext(initialState)
-
-export function ThemeProvider({
-  children,
-  defaultTheme = "dark",
-  attribute = "class",
-  ...props
-}: ThemeProviderProps) {
+/**
+ * Keeps the `light`/`dark` class on <html> in sync with the chosen theme (dark by default).
+ * The inline script in app/layout.tsx applies the saved theme before first paint.
+ */
+export function ThemeProvider({ children }: { children: ReactNode }) {
   // Read the stored theme synchronously on the client. No markup depends on
   // `theme` (the toggle uses `dark:` classes), so this can't cause a hydration mismatch.
-  const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof window === "undefined") return defaultTheme
-    const storedTheme = localStorage.getItem("theme") as Theme
-    return storedTheme && ["light", "dark", "system"].includes(storedTheme) ? storedTheme : "dark"
+  const [theme, setThemeState] = useState<Theme>(() => {
+    if (typeof window === "undefined") return "dark"
+    const stored = localStorage.getItem("theme")
+    return stored && themes.includes(stored) ? (stored as Theme) : "dark"
   })
 
   useEffect(() => {
-    // Use requestAnimationFrame to batch DOM updates and avoid forced reflows
+    // Wait for the next frame so the class change doesn't force a reflow mid-render.
     const frameId = requestAnimationFrame(() => {
-      const root = window.document.documentElement
-
-      // Determine the theme to apply
-      const themeToApply = theme === "system"
-        ? window.matchMedia("(prefers-color-scheme: dark)").matches 
-          ? "dark" 
-          : "light"
-        : theme
-
-      // Batch DOM updates to avoid forced reflows
-      if (attribute === "class") {
-        root.classList.remove("light", "dark")
-        root.classList.add(themeToApply)
-      } else {
-        root.removeAttribute(attribute)
-        root.setAttribute(attribute, themeToApply)
-      }
+      const resolved =
+        theme === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : theme
+      const root = document.documentElement
+      root.classList.remove("light", "dark")
+      root.classList.add(resolved)
     })
-
     return () => cancelAnimationFrame(frameId)
-  }, [theme, attribute])
+  }, [theme])
 
-  const value = {
-    theme,
-    setTheme: (newTheme: Theme) => {
-      setTheme(newTheme)
-      // Persist theme to localStorage
-      localStorage.setItem("theme", newTheme)
-    },
+  const setTheme = (newTheme: Theme) => {
+    setThemeState(newTheme)
+    localStorage.setItem("theme", newTheme)
   }
 
-  return (
-    <ThemeProviderContext.Provider {...props} value={value}>
-      {children}
-    </ThemeProviderContext.Provider>
-  )
+  return <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>
 }
 
-export const useTheme = () => {
-  const context = useContext(ThemeProviderContext)
-
-  if (context === undefined) {
-    throw new Error("useTheme must be used within a ThemeProvider")
-  }
-
-  return context
-}
+export const useTheme = () => useContext(ThemeContext)
