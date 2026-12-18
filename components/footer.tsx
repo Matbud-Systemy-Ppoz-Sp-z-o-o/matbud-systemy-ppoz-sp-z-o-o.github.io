@@ -119,7 +119,7 @@ export function Footer({
             <p>{dictionary.footer.address}</p>
             <p className="mt-4">
               <a 
-                href={`tel:${dictionary.footer.phone}`} 
+                href={`tel:${dictionary.footer.phone.replace(/\s/g, "")}`} 
                 className="hover:text-primary transition-colors"
                 aria-label={`Telefon: ${dictionary.footer.phone}`}
               >

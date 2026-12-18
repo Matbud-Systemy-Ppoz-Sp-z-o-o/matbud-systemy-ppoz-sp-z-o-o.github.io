@@ -67,7 +67,7 @@ export default function Contact({ dictionary }: { dictionary: Dictionary }) {
 
                 <ContactInfoItem icon={Phone} title={dictionary.contactInfo.phoneTitle}>
                   <p className="text-muted-foreground">
-                    <a href={`tel:${dictionary.contactInfo.phone}`} className="hover:text-primary transition-colors">
+                    <a href={`tel:${dictionary.contactInfo.phone.replace(/\s/g, "")}`} className="hover:text-primary transition-colors">
                       {dictionary.contactInfo.phone}
                     </a>
                   </p>

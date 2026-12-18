@@ -9,9 +9,8 @@ import Gallery from "@/components/gallery"
 import Contact from "@/components/contact"
 import LatestBlogs from "@/components/latest-blogs"
 
-export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
-  const resolvedParams = await Promise.resolve(params)
-  const locale = resolvedParams.locale
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params
   const dict = await getDictionary(locale)
   
   const title = `${dict.common.companyName} | ${dict.common.pageTitle}`
@@ -31,10 +30,9 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 export default async function Home({
   params,
 }: {
-  params: { locale: string }
+  params: Promise<{ locale: string }>
 }) {
-  const resolvedParams = await Promise.resolve(params)
-  const locale = resolvedParams.locale
+  const { locale } = await params
   const dict = await getDictionary(locale)
   
   return (

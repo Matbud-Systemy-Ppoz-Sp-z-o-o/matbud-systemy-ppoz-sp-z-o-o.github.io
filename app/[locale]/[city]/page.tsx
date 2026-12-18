@@ -46,8 +46,9 @@ export async function generateStaticParams(): Promise<CityParams[]> {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const cities = await getCities();
   const { locale, city } = await params;
+  // The locale selects the declined city names used in the title and description.
+  const cities = await getCities(locale);
 
   // Find the specific city data based on the slug from params
   const cityData = cities.find(c => c.slug === city);
@@ -60,8 +61,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   // Return dynamic metadata based on the city data
-  const title = `Systemy Przeciwpożarowe w ${cityData.name} | Instalacja i Serwis PPOŻ | Matbud Systemy Ppoż`;
-  const description = `Profesjonalne systemy przeciwpożarowe ${cityData.conjugation}. Instalacja, konserwacja i serwis systemów sygnalizacji pożaru (SSP), oddymiania, oświetlenia awaryjnego. Certyfikowani technicy, audyty zgodności. Serwis 24/7 w ${cityData.name} i okolicach.`;
+  // `conjugation` is the locative form with its preposition ("w Warszawie", "we Wrocławiu").
+  const title = `Systemy przeciwpożarowe ${cityData.conjugation} | Matbud Systemy Ppoż.`;
+  const description = `Systemy przeciwpożarowe ${cityData.conjugation} i okolicach: montaż, serwis i konserwacja SSP, oddymiania oraz oświetlenia awaryjnego. Projekty, audyty i przeglądy ppoż. Ponad 30 lat doświadczenia.`;
   
   return generateSEOMetadata({
     title,
@@ -108,7 +110,7 @@ export default async function CityPage({ params }: PageProps) {
   };
 
   const cityUrl = `${baseUrl}/${locale}/${city}`
-  const cityBreadcrumb = dict.breadcrumbs.cityPage.replace(/{city}/g, cityData.name)
+  const cityBreadcrumb = replaceCity(dict.breadcrumbs.cityPage)
 
   return (
     <>
@@ -138,7 +140,7 @@ export default async function CityPage({ params }: PageProps) {
             <div className="relative h-[400px] rounded-lg overflow-hidden shadow-lg">
               <Image
                 src="https://matbud.net/images/gallery/cities.webp"
-                alt={`Profesjonalne systemy przeciwpożarowe i instalacje PPOŻ w ${cityData.name} - Matbud Systemy Ppoż`}
+                alt={`Systemy przeciwpożarowe ${cityData.conjugation} - Matbud Systemy Ppoż.`}
                 fill
                 sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, (max-width: 1400px) 50vw, 650px"
                 className="object-cover"
@@ -218,7 +220,7 @@ export default async function CityPage({ params }: PageProps) {
 
                 <div className="bg-card p-6 rounded-lg shadow-xs text-center border">
                    <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-primary/20">
-                     <span className="text-primary text-xl font-bold">5,000+</span>
+                     <span className="text-primary text-xl font-bold">{dict.aboutUs?.stats?.[1]?.value ?? '5000+'}</span>
                    </div>
                    <h3 className="font-semibold mb-1">{dict.aboutUs?.stats?.[1]?.label || ''}</h3>
                  </div>

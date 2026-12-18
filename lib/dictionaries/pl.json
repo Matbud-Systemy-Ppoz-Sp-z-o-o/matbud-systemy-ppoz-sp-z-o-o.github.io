@@ -85,7 +85,7 @@
         "label": "Lat doświadczenia"
       },
       {
-        "value": "5,000+",
+        "value": "5000+",
         "label": "Zrealizowanych projektów"
       },
       {
@@ -434,7 +434,7 @@
     "certifiedTechs": "Certyfikowani Technicy",
     "support": "Wsparcie Awaryjne",
     "contactTitle": "Skontaktuj się z nami",
-    "contactSubtitle": "Wypełnij poniższy formularz, a nasz lokalny zespół skontaktuje się z Tobą wkrótce",
+    "contactSubtitle": "Zadzwoń lub napisz do nas. Odpowiemy na pytania i przygotujemy bezpłatną wycenę.",
     "formTitle": "Wyślij nam wiadomość"
   },
   "termsOfService": {
@@ -547,10 +547,10 @@
     "companyNameShort": "Matbud Systemy Ppoż.",
     "pageTitle": "Systemy Przeciwpożarowe",
     "pageDescription": "Serwis, projektowanie, montaż systemów przeciwpożarowych. Profesjonalne usługi instalacji, konserwacji i certyfikacji systemów bezpieczeństwa pożarowego dla budynków komercyjnych i mieszkalnych w całej Polsce.",
-    "defaultTitle": "Matbud - Systemy Ppoż Sp. z o.o. | Systemy Przeciwpożarowe",
-    "titleTemplate": "%s | Matbud - Systemy Ppoż Sp. z o.o.",
+    "defaultTitle": "Matbud Systemy Ppoż. Sp. z o.o. | Systemy Przeciwpożarowe",
+    "titleTemplate": "%s | Matbud Systemy Ppoż.",
     "defaultDescription": "Matbud Systemy Ppoż - profesjonalne systemy przeciwpożarowe, instalacja SSP, oddymianie, oświetlenie awaryjne. Serwis, konserwacja i audyty PPOŻ w całej Polsce. Ponad 30 lat doświadczenia, 5000+ zrealizowanych projektów. Certyfikowani technicy, serwis 24/7.",
-    "siteName": "Matbud - Systemy Ppoż Sp. z o.o.",
+    "siteName": "Matbud Systemy Ppoż.",
     "keywords": [
       "systemy przeciwpożarowe",
       "ochrona przeciwpożarowa",
@@ -633,6 +633,6 @@
   "breadcrumbs": {
     "home": "Strona główna",
     "blog": "Blog",
-    "cityPage": "Systemy PPOŻ w {city}"
+    "cityPage": "Systemy PPOŻ {city}"
   }
 }

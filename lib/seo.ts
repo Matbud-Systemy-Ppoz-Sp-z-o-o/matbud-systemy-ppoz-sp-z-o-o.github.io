@@ -66,7 +66,7 @@ export function generateMetadata(config: SEOConfig): Metadata {
       url,
       title,
       description,
-      siteName: "Matbud - Systemy Ppoż Sp. z o.o.",
+      siteName: "Matbud Systemy Ppoż.",
       images: [
         {
           url: ogImage,
@@ -179,7 +179,7 @@ export function generateLocalBusinessSchema(locale: string = "pl") {
     },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: "Fire Protection Services",
+      name: locale === "pl" ? "Usługi przeciwpożarowe" : "Fire protection services",
       itemListElement: [
         {
           "@type": "Offer",
@@ -282,7 +282,8 @@ export function generateWebSiteSchema() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": websiteId,
-    name: "Matbud - Systemy Ppoż Sp. z o.o.",
+    name: "Matbud Systemy Ppoż.",
+    alternateName: "Matbud Systemy Ppoż. Sp. z o.o.",
     url: baseUrl,
     inLanguage: "pl-PL",
     publisher: { "@id": organizationId },

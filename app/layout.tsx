@@ -44,6 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     authors: [{ name: dict.common.companyName }],
     creator: dict.common.companyName,
+    manifest: "/site.webmanifest",
     icons: {
       icon: "/favicon.ico",
       shortcut: "/favicon-16x16.png",
@@ -66,9 +67,6 @@ export default function RootLayout({
             __html: `try{var t=localStorage.getItem("theme");document.documentElement.classList.add(t==="light"?"light":t==="system"&&!matchMedia("(prefers-color-scheme: dark)").matches?"light":"dark")}catch(e){document.documentElement.classList.add("dark")}`,
           }}
         />
-        <link rel="dns-prefetch" href="https://matbud.net" />
-        <link rel="dns-prefetch" href="https://maps.googleapis.com" />
-        <link rel="preconnect" href="https://matbud.net" />
         <StructuredData type="organization" />
         <StructuredData type="website" />
       </head>

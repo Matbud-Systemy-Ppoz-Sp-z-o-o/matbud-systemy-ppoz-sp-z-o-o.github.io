@@ -22,10 +22,9 @@ export default async function LocaleLayout({
   params,
 }: {
   children: ReactNode
-  params: { locale: string }
+  params: Promise<{ locale: string }>
 }) {
-  const resolvedParams = await Promise.resolve(params)
-  const locale = resolvedParams.locale
+  const { locale } = await params
 
   const isValidLocale = i18n.locales.some((cur) => cur === locale)
   if (!isValidLocale) notFound()

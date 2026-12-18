@@ -14,6 +14,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     locale,
     path: "terms-of-service",
     type: "website",
+    // Placeholder text only: keep it out of search results until the real terms are published.
+    noindex: true,
   })
 }
 

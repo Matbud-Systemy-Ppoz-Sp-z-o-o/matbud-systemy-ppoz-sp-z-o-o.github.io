@@ -26,7 +26,6 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     scrollRestoration: true,
-    optimizeCss: true,
   },
   compress: true,
   poweredByHeader: false,

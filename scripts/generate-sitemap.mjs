@@ -183,13 +183,7 @@ async function generateSitemap() {
     //   priority: '0.3'
     // });
 
-    // Terms of service
-    urls.push({
-      loc: `${baseUrl}/${locale}/terms-of-service`,
-      lastmod: getLastModifiedOf([path.join('app', '[locale]', 'terms-of-service', 'page.tsx'), dictionaryPath]),
-      changefreq: 'yearly',
-      priority: '0.3'
-    });
+    // Terms of service is a noindex placeholder, so it is not listed.
 
     // City pages
     if (cities && cities.length > 0) {
